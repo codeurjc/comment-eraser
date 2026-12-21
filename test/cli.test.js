@@ -128,3 +128,44 @@ test('--commit refuses to run when there are uncommitted changes', () => {
   assert.match(r.stderr, /uncommitted changes/);
   assert.match(read(dir, 'frontend/src/App.jsx'), /Main component/); // nothing was touched
 });
+
+const SPRING_MUSTACHE = path.join(import.meta.dirname, 'fixture-spring-mustache');
+
+test('Spring + Mustache with .html templates (and a commented-out Thymeleaf dependency)', () => {
+  const dir = tempDir();
+  fs.cpSync(SPRING_MUSTACHE, dir, { recursive: true });
+  const preview = run(dir, '--dry-run');
+  const r = run(dir);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  for (const out of [preview.stdout, r.stdout]) {
+    assert.match(out, /templates\/index\.html \(mustache,/);
+    assert.match(out, /templates\/header\.html \(mustache,/);
+    assert.doesNotMatch(out, /several template engines/);
+  }
+  const view = read(dir, 'src/main/resources/templates/index.html');
+  assert.doesNotMatch(view, /\{\{!|Stylesheet|Logged in -->|One item per post|Commented-out block/);
+  assert.match(view, /<!-- \{\{#user\}\} -->/); // Mustache still runs this section
+  assert.match(view, /<!-- \{\{\/user\}\} -->/);
+  assert.match(view, /const count = \{\{count\}\};/);
+  assert.doesNotMatch(read(dir, 'src/main/resources/templates/header.html'), /\{\{!|Site title/);
+});
+
+test('Gradle: commented-out dependencies do not count when detecting the template engine', () => {
+  const dir = tempDir();
+  fs.writeFileSync(
+    path.join(dir, 'build.gradle'),
+    [
+      "repositories { maven { url 'https://repo.example.com/thymeleaf-mirror' } }",
+      'dependencies {',
+      "  implementation 'org.springframework.boot:spring-boot-starter-mustache' // templates",
+      "  // implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'",
+      "  /* implementation 'org.thymeleaf:thymeleaf' */",
+      '}',
+      '',
+    ].join('\n'),
+  );
+  fs.mkdirSync(path.join(dir, 'src/main/resources/templates'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'src/main/resources/templates/index.html'), '{{! c }}\n<p>{{x}}</p>\n');
+  const r = run(dir, '--dry-run');
+  assert.match(r.stdout, /index\.html \(mustache, 1 comment\)/);
+});

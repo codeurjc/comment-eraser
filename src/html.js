@@ -9,6 +9,10 @@
 // In templates that are not Thymeleaf, comments with those shapes are kept as
 // a precaution.
 //
+// When the template engine is unknown, any comment containing something that
+// looks like a template tag ({{ }}, {% %}, <% %>) is kept: the engine might
+// process it (e.g. Mustache runs {{#section}} even inside <!-- -->).
+//
 // Verifications:
 //  - Template tags that are not comments do not change.
 //  - The DOM tree (parse5, the standard HTML parser) is identical before and
@@ -179,6 +183,8 @@ function sig(nodes) {
   return parts.join('\u0002');
 }
 
+const looksLikeTemplate = (text) => /\{\{|\{%|<%/.test(text);
+
 const tagTexts = (text, engine) =>
   scanTemplateTags(text, engine).filter((t) => !t.comment).map((t) => text.slice(t.start, t.end)).join('\u0000');
 
@@ -208,14 +214,21 @@ export function stripHtml(text, engine) {
   // 2) HTML comments <!-- -->
   const tags = scanTemplateTags(cur, engine).filter((t) => !t.comment);
   const { comments } = scanHtml(cur, tags, engine);
-  const removable = comments.filter((c) => !c.hasTemplateTags && c.thymeleaf !== 'prototype' && !c.looksThymeleaf);
+  for (const c of comments) c.looksTemplate = !engine && looksLikeTemplate(cur.slice(c.start, c.end));
+  const removable = comments.filter(
+    (c) => !c.hasTemplateTags && c.thymeleaf !== 'prototype' && !c.looksThymeleaf && !c.looksTemplate,
+  );
   const withTags = comments.filter((c) => c.hasTemplateTags).length;
+  const looksTemplate = comments.filter((c) => c.looksTemplate && !c.looksThymeleaf).length;
   const looksThymeleaf = comments.filter((c) => c.looksThymeleaf && !c.hasTemplateTags).length;
   if (withTags) {
     warnings.push(`${withTags} HTML comment(s) kept because they contain template tags`);
   }
   if (looksThymeleaf) {
     warnings.push(`${looksThymeleaf} comment(s) shaped like Thymeleaf comments (<!--/* */-->) kept: Thymeleaf was not detected in the project`);
+  }
+  if (looksTemplate) {
+    warnings.push(`${looksTemplate} HTML comment(s) containing template-like syntax ({{ }}, {% %}, <% %>) kept: no template engine was detected for this file`);
   }
   if (removable.length) {
     const next = eraseRanges(cur, removable, 'markup');
@@ -230,7 +243,9 @@ export function stripHtml(text, engine) {
   const tags3 = scanTemplateTags(cur, engine).filter((t) => !t.comment);
   const { raws } = scanHtml(cur, tags3, engine);
   // In Thymeleaf, /*[[...]]*/, /*[(...)]*/, /*[+...+]*/, /*[-...-]*/ and /*[# ...]*/ are code.
-  const keep = engine === 'thymeleaf' ? (c) => c.startsWith('/*[') : undefined;
+  // With an unknown engine, comments that look like template tags are kept.
+  const keep =
+    engine === 'thymeleaf' ? (c) => c.startsWith('/*[') : engine ? undefined : (c) => looksLikeTemplate(c);
   for (const raw of raws.reverse()) {
     let kind = null;
     if (raw.name === 'script' && JS_TYPES.has(attr(raw.attrs, 'type') ?? '')) kind = 'js';

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+  <title>Blog</title>
+</head>
+<body>
+  {{! Mustache comment: must never reach the browser }}
+  {{>header}}
+
+  <!-- {{#user}} -->
+  <p>Welcome, {{user}}</p>
+  <!-- {{/user}} -->
+
+  {{#user}}
+  <!-- Logged in -->
+  <p class="logged">Logged in as {{user}}</p>
+  {{/user}}
+  {{^user}}
+  <p class="anonymous">Anonymous visitor</p> <!-- not logged in -->
+  {{/user}}
+
+  <ul>
+    {{#posts}}
+    <!-- One item per post -->
+    <li><a href="/post/{{id}}" title="<!-- attribute -->">{{title}}</a>: {{body}}</li>
+    {{/posts}}
+  </ul>
+
+  <!--
+    Commented-out block
+    <p>old</p>
+  -->
+  <textarea><!-- literal text --></textarea>
+
+  <script>
+    // Inline script without template tags
+    const url = "http://localhost/*x*/"; /* url */
+    console.log(url);
+  </script>
+  <script>
+    // Inline script with a template tag: left untouched
+    const count = {{count}};
+  </script>
+</body>
+</html>

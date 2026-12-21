@@ -91,12 +91,15 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 console.log(c.d(`${opts.dryRun ? '[dry-run] ' : ''}${root}`));
 
 const files = listFiles(root);
+// The engine of every template is decided before any file is modified: processing
+// pom.xml or package.json first must not change what the templates are taken for.
 const engineOf = createEngineResolver(root);
+const engines = new Map(files.filter((f) => /\.html?$/i.test(f)).map((f) => [f, engineOf(f)]));
 const changedFiles = [];
 let removed = 0;
 let skipped = 0;
 for (const file of files) {
-  const { engine, warning } = /\.html?$/i.test(file) ? engineOf(file) : { engine: null };
+  const { engine, warning } = engines.get(file) ?? { engine: null };
   if (warning) console.log(`${c.y('⚠')} ${warning}`);
   const r = processFile(root, file, { engine, dryRun: opts.dryRun });
   if (r.status === 'changed') {

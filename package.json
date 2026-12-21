@@ -1,6 +1,6 @@
 {
   "name": "comment-eraser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Safely removes all comments from an application (Node/Express, Java/Spring, React): JS/TS/JSX, Java, CSS, HTML templates and configuration files, rewriting the files in place.",
   "repository": {

@@ -261,3 +261,10 @@ test('HTML without Thymeleaf: Thymeleaf-shaped comments are kept', () => {
   assert.equal(r.code, src);
   assert.equal(r.warnings.length, 1);
 });
+
+test('HTML with an unknown engine: comments that look like template tags are kept', () => {
+  const src = '<!-- {{#user}} -->\n<p>{{user}}</p>\n<!-- {{/user}} -->\n<!-- plain -->\n<script>\n  // {{#x}}\n  f(); // c\n</script>\n';
+  const r = stripHtml(src, null);
+  assert.equal(r.code, '<!-- {{#user}} -->\n<p>{{user}}</p>\n<!-- {{/user}} -->\n<script>\n  // {{#x}}\n  f();\n</script>\n');
+  assert.match(r.warnings.join(), /template-like syntax/);
+});

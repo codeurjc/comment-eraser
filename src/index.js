@@ -44,9 +44,10 @@ const NODE_ENGINES = {
   nunjucks: 'nunjucks',
 };
 // pom.xml / build.gradle content -> template engine of .html files
+// (dependency coordinates only, so that e.g. a repository URL mentioning "thymeleaf" does not count)
 const JVM_ENGINES = [
-  [/thymeleaf/i, 'thymeleaf'],
-  [/spring-boot-starter-mustache|jmustache/i, 'mustache'],
+  [/spring-boot-starter-thymeleaf|org\.thymeleaf\b|thymeleaf-spring\d/i, 'thymeleaf'],
+  [/spring-boot-starter-mustache|\bjmustache\b/i, 'mustache'],
 ];
 
 // Directories that are never processed (dependencies and build output).
@@ -92,10 +93,17 @@ function enginesDeclaredIn(dir) {
   }
   for (const f of ['pom.xml', 'build.gradle', 'build.gradle.kts']) {
     const content = read(f);
-    if (content) for (const [re, engine] of JVM_ENGINES) if (re.test(content)) engines.add(engine);
+    if (!content) continue;
+    // Commented-out dependencies (e.g. an old Thymeleaf one) must not count.
+    const active = f === 'pom.xml' ? withoutXmlComments(content) : withoutGradleComments(content);
+    for (const [re, engine] of JVM_ENGINES) if (re.test(active)) engines.add(engine);
   }
   return engines;
 }
+
+const withoutXmlComments = (xml) => xml.replace(/<!--[\s\S]*?-->/g, '');
+// "//" preceded by ":" is part of a URL (https://...), not a comment.
+const withoutGradleComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 
 /**
  * Decides the template engine of the .html files in each directory, merging

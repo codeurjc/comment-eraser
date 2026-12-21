@@ -45,7 +45,11 @@ The template engine of `.html` files is inferred from the `package.json`,
 `pom.xml` and `build.gradle` files found between each file and the root
 (Thymeleaf, Mustache, Handlebars, EJS, Nunjucks). So, in a monorepo with a
 Spring `backend/` and a React `frontend/`, the backend templates are handled as
-Thymeleaf and the frontend `index.html` as plain HTML.
+Thymeleaf and the frontend `index.html` as plain HTML. A Spring project using
+`spring-boot-starter-mustache` with `.html` templates
+(`spring.mustache.suffix=.html`) is handled as Mustache. Only active
+dependencies count: commented-out ones (e.g. an old Thymeleaf dependency in
+`pom.xml`) are ignored.
 
 Ignored: `.git`, `node_modules`, `target`, `build`, `dist`, `.gradle`, `.next`,
 `coverage`, everything excluded by `.gitignore`, and minified libraries
@@ -73,8 +77,10 @@ left untouched** and a warning is shown.
   parser), ignoring comments and whitespace. `<!-- -->` inside attributes,
   `<textarea>`, `<title>`, etc. is not touched.
 - **Templates**: tags that are not comments must stay exactly the same. An HTML
-  comment containing tags (`<!-- {{#user}} -->`) **is kept**, because removing
-  it would change the logic.
+  comment containing tags (`<!-- {{#user}} -->`) **is kept**, because the
+  engine still processes them and removing it would change the logic. If the
+  engine of a file cannot be determined, any comment containing something that
+  looks like a template tag (`{{ }}`, `{% %}`, `<% %>`) is kept as well.
 - **Thymeleaf**:
   - `<!--/*/ ... /*/-->` (a block Thymeleaf *uncomments*) **is kept**.
   - `<!--/*--> ... <!--*/-->` is removed **entirely**, just like Thymeleaf does.
@@ -142,6 +148,8 @@ npm test
 
 - `test/fixture-app`: an Express + Mustache application full of comments and
   tricky cases.
+- `test/fixture-spring-mustache`: a Spring Boot application using Mustache with
+  `.html` templates.
 - `test/fixture-fullstack`: a monorepo with a Spring Boot + Thymeleaf backend
   and a React frontend. If `javac` is available, the tests compile and run the
   Java code before and after to check that it behaves the same.
