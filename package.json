@@ -1,0 +1,45 @@
+{
+  "name": "comment-eraser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Safely removes all comments from an application (Node/Express, Java/Spring, React): JS/TS/JSX, Java, CSS, HTML templates and configuration files, rewriting the files in place.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codeurjc/comment-eraser.git"
+  },
+  "homepage": "https://github.com/codeurjc/comment-eraser#readme",
+  "type": "module",
+  "bin": {
+    "comment-eraser": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "keywords": [
+    "comments",
+    "strip",
+    "express",
+    "spring",
+    "java",
+    "react",
+    "thymeleaf",
+    "mustache",
+    "cli"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@babel/parser": "^7.29.21",
+    "java-parser": "^3.0.1",
+    "parse5": "^8.1.1",
+    "postcss": "^8.5.35",
+    "saxes": "^6.0.0",
+    "yaml": "^2.9.1"
+  }
+}

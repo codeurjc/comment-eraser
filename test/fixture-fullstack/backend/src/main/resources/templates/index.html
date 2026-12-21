@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <!-- Styles -->
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <!--/* Thymeleaf comment: never reaches the client */-->
+  <!--/*-->
+    <p>Content only for the static prototype</p>
+  <!--*/-->
+  <!--/*/ <p th:text="${welcome}">Thymeleaf uncomments this</p> /*/-->
+  <ul>
+    <li th:each="post : ${posts}" th:text="${post.title}">Title</li> <!-- each post -->
+  </ul>
+  <script th:inline="javascript">
+    // Server data
+    const total = /*[[${posts.size()}]]*/ 0; /* number of posts */
+  </script>
+</body>
+</html>

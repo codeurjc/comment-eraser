@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+  <title>Blog <!-- not a comment --></title>
+</head>
+<body>
+  {{! Mustache comment that must never reach the client }}
+  {{>header}}
+  <!-- {{#user}} -->
+  <p>Welcome, {{user}}</p>
+  <!-- {{/user}} -->
+  <ul>
+    {{#posts}}
+    <li><a href="/post/{{id}}" title="<!-- attribute -->">{{title}}</a></li> <!-- link -->
+    {{/posts}}
+  </ul>
+  <!--
+    Commented-out block
+    <p>old</p>
+  -->
+  <textarea><!-- literal text --></textarea>
+  <script src="/js/app.js"></script>
+  <script>
+    // Inline script
+    const url = "http://localhost/*x*/"; /* url */
+    console.log(url);
+  </script>
+  <script>const total = {{posts.length}}; // has a template tag: left untouched</script>
+</body>
+</html>

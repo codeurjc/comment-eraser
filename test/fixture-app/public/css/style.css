@@ -1,0 +1,12 @@
+/* ==========================
+   Main styles
+   ========================== */
+@import url(https://fonts.example.com/css?family=Roboto); /* font */
+
+body {
+  font-family: Roboto, sans-serif; /* typeface */
+  /* margin: 0; */
+  background: url(img/bg.png) no-repeat;
+}
+
+a::after { content: "/* not a comment */"; }

@@ -1,0 +1,10 @@
+# Additional configuration
+spring:
+  application:
+    name: demo # name
+  datasource:
+    url: "jdbc:mysql://localhost/db#x" # url
+logging:
+  pattern:
+    console: |
+      %d # this is part of the pattern
