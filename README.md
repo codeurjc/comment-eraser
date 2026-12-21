@@ -14,7 +14,7 @@ npx github:codeurjc/comment-eraser
 > It is installed from this GitHub repository, not from the npm registry: the
 > name `comment-eraser` on npm belongs to a different, unrelated package, so
 > `npx comment-eraser` (without `github:`) would run that other package.
-> To pin a specific version: `npx github:codeurjc/comment-eraser#v1.0.0`.
+> To pin a specific version: `npx github:codeurjc/comment-eraser#v1.0.1`.
 
 See what would change without touching anything:
 
